@@ -217,8 +217,11 @@ When under time pressure, use safe fallbacks:
 
 ```typescript
 // Safe default + warning (instead of crashing)
-function getConfig(key: string): string {
-  const value = process.env[key];
+function getConfig(
+  key: string,
+  configuredValues: Readonly<Record<string, string | undefined>>
+): string {
+  const value = configuredValues[key];
   if (!value) {
     console.warn(`Missing config: ${key}, using default`);
     return DEFAULTS[key] ?? '';
