@@ -202,17 +202,10 @@ This is exactly the case the Agent Teams docs describe: *"With multiple independ
 
 ### Setup (one-time, per-environment)
 
-Agent Teams is experimental. In `~/.claude/settings.json`:
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  }
-}
-```
-
-Requires Claude Code v2.1.32 or later. The personas in this repo are picked up automatically — no team-config files to author by hand.
+Agent Teams is experimental and requires Claude Code v2.1.32 or later. An
+operator must enable it according to the official Claude Code Agent Teams
+documentation before starting this workflow. The personas in this repository
+are then picked up automatically; the skill never changes host configuration.
 
 ### The trigger prompt
 
@@ -293,9 +286,9 @@ A persona whose job is to decide which other persona to call.
 - Pure routing layer with no domain value
 - Adds two paraphrasing hops → information loss + roughly 2× token cost
 - The user already knew they wanted a review; they could have called `/review` directly
-- Replicates the work that slash commands and intent mapping in `AGENTS.md` already do
+- Overlaps the orchestration responsibility already owned by user entry points and repository intent mapping
 
-**What to do instead:** add or refine slash commands. Document intent → command mapping in `AGENTS.md`.
+**What to do instead:** refine the user-facing orchestration entry points and keep intent mapping in the repository's contributor guidance.
 
 ---
 
