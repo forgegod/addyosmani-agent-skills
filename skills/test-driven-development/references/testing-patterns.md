@@ -9,7 +9,7 @@ Quick reference of JavaScript/TypeScript testing patterns — Jest, React Testin
 - [Common Assertions](#common-assertions)
 - [Mocking Patterns](#mocking-patterns)
 - [React/Component Testing](#reactcomponent-testing)
-- [API / Integration Testing](#api--integration-testing)
+- [API / Integration Testing](#api-integration-testing)
 - [E2E Testing (Playwright)](#e2e-testing-playwright)
 - [Test Anti-Patterns](#test-anti-patterns)
 

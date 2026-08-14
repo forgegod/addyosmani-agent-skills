@@ -40,7 +40,7 @@ afterEach(() => {
   }
 });
 
-test('passes when a skill reaches the shared checklist two levels up', () => {
+test('rejects a reference path that leaves the skill directory', () => {
   const root = makeSandbox();
   writeFile(root, 'references/definition-of-done.md', '# Definition of Done\n');
   writeFile(
@@ -51,15 +51,13 @@ test('passes when a skill reaches the shared checklist two levels up', () => {
 
   const result = run(root);
 
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /1 skills checked — 0 error\(s\) — PASSED/);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /L1: \.\.\/\.\.\/references\/definition-of-done\.md — leaves the skill directory/);
+  assert.match(result.stdout, /name the owning skill/);
 });
 
-test('fails when a skill links the shared checklist as if it were colocated', () => {
-  // The regression: references/ lives at the repo root, but the link is
-  // resolved from skills/<name>/, so it points two levels too deep.
+test('fails when a local reference does not exist', () => {
   const root = makeSandbox();
-  writeFile(root, 'references/definition-of-done.md', '# Definition of Done\n');
   writeFile(
     root,
     'skills/using-agent-skills/SKILL.md',
@@ -70,16 +68,11 @@ test('fails when a skill links the shared checklist as if it were colocated', ()
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /1 skills checked — 1 error\(s\) — FAILED/);
-  assert.match(
-    result.stdout,
-    /L1: references\/definition-of-done\.md — resolves to skills\/using-agent-skills\/references\/definition-of-done\.md/
-  );
-  assert.match(result.stdout, /use `\.\.\/\.\.\/references\/<file>\.md`/);
+  assert.match(result.stdout, /L1: references\/definition-of-done\.md — does not exist in this skill/);
 });
 
 test('checks markdown link syntax, not just backtick mentions', () => {
   const root = makeSandbox();
-  writeFile(root, 'references/definition-of-done.md', '# Definition of Done\n');
   writeFile(root, 'skills/using-agent-skills/SKILL.md', 'See [DoD](references/definition-of-done.md).\n');
 
   const result = run(root);
@@ -88,9 +81,7 @@ test('checks markdown link syntax, not just backtick mentions', () => {
   assert.match(result.stdout, /L1: references\/definition-of-done\.md/);
 });
 
-test('passes when a skill colocates its own references directory', () => {
-  // CLAUDE.md allows self-contained skills to keep references under
-  // skills/<name>/references/. Those links are correct as written.
+test('passes when a skill links a local supporting file', () => {
   const root = makeSandbox();
   writeFile(root, 'skills/dataviz/references/palette.md', '# Palette\n');
   writeFile(root, 'skills/dataviz/SKILL.md', 'See `references/palette.md`.\n');
@@ -101,23 +92,19 @@ test('passes when a skill colocates its own references directory', () => {
   assert.match(result.stdout, /1 skills checked — 0 error\(s\) — PASSED/);
 });
 
-test('fails when a link points at a checklist that no longer exists', () => {
+test('rejects an external path even when its target is absent', () => {
   const root = makeSandbox();
-  writeFile(root, 'references/definition-of-done.md', '# Definition of Done\n');
   writeFile(root, 'skills/shipping-and-launch/SKILL.md', 'See `../../references/renamed.md`.\n');
 
   const result = run(root);
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /L1: \.\.\/\.\.\/references\/renamed\.md/);
+  assert.match(result.stdout, /L1: \.\.\/\.\.\/references\/renamed\.md — leaves the skill directory/);
   assert.match(result.stdout, /1 skills checked — 1 error\(s\) — FAILED/);
 });
 
-test('ignores paths that are not references/ links', () => {
-  // Skills legitimately name artifacts the user has yet to create. Widening
-  // this validator into a general markdown linter would fail the build on them.
+test('ignores paths that are not references links', () => {
   const root = makeSandbox();
-  writeFile(root, 'references/definition-of-done.md', '# Definition of Done\n');
   writeFile(
     root,
     'skills/planning-and-task-breakdown/SKILL.md',
@@ -125,7 +112,7 @@ test('ignores paths that are not references/ links', () => {
       'Save the task list to `tasks/todo.md` and the plan to `tasks/plan.md`.',
       'Record findings in `PERF.md` or `docs/ideas/[idea-name].md`.',
       'Related: `skills/incremental-implementation/SKILL.md`.',
-      'See `../../references/definition-of-done.md`.',
+      'Follow `using-agent-skills` for the Definition of Done.',
       '',
     ].join('\n')
   );
@@ -136,10 +123,8 @@ test('ignores paths that are not references/ links', () => {
   assert.match(result.stdout, /1 skills checked — 0 error\(s\) — PASSED/);
 });
 
-test('reports every unresolvable link, not just the first per skill', () => {
+test('reports every invalid link, not just the first per skill', () => {
   const root = makeSandbox();
-  writeFile(root, 'references/security-checklist.md', '# Security\n');
-  writeFile(root, 'references/performance-checklist.md', '# Performance\n');
   writeFile(
     root,
     'skills/code-review-and-quality/SKILL.md',

@@ -13,7 +13,7 @@ Quick reference for web application security. Use alongside the `security-and-ha
 - [CORS Configuration](#cors-configuration)
 - [Data Protection](#data-protection)
 - [Dependency Security](#dependency-security)
-- [AI / LLM Security](#ai--llm-security)
+- [AI / LLM Security](#ai-llm-security)
 - [Error Handling](#error-handling)
 - [OWASP Top 10 Quick Reference](#owasp-top-10-quick-reference)
 - [OWASP Top 10 for LLMs Quick Reference](#owasp-top-10-for-llms-quick-reference)

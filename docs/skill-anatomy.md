@@ -108,15 +108,21 @@ Keep patterns and principles inline when under 50 lines.
 
 If a skill does not need runnable helpers, do not create an empty `scripts/` directory just to mirror other skills. Empty directories add noise without changing how the skill works.
 
-## Shared References
+## Supporting References and Canonical Ownership
 
-Checklists used by more than one skill — testing, security, performance, accessibility, definition-of-done — live in `references/` at the repository root, deliberately *not* inside any skill directory.
+Every supporting file belongs to one skill and lives under that skill's `references/` directory. A `SKILL.md` may link only to `references/<file>.md` inside its own directory. When another skill needs that material, it names the owning skill instead of path-linking or copying the file.
 
-This is a pack-level design choice. The Agent Skills spec describes a skill as a self-contained directory, but several skills here point at the same checklists. Colocating those would force one of two options: copy the checklist into every skill that uses it, or pick one skill to "own" it and have the others reach into that directory. Both drift over time. A single repo-root copy stays the source of truth.
+This preserves two constraints at once: a per-skill install never resolves a local path outside its directory, and each checklist still has one canonical source. Do not duplicate a shared checklist to make another skill appear independent; install the named owner alongside it when a workflow requires both.
 
-The tradeoff is portability: a whole-repo install (such as the Claude Code marketplace plugin) carries `references/` along, but a per-skill install that copies only `skills/<name>/` leaves the repo-root sibling behind, and those links resolve to nothing. That gap is tracked in [#361](https://github.com/addyosmani/agent-skills/issues/361).
-
-Current convention: material used by exactly one skill is a supporting file inside that skill's directory; material shared across skills goes in `references/`.
+| Reference | Canonical owner |
+|---|---|
+| Definition of Done | `using-agent-skills` |
+| Testing patterns | `test-driven-development` |
+| Security checklist | `security-and-hardening` |
+| Performance checklist | `performance-optimization` |
+| Accessibility checklist | `frontend-ui-engineering` |
+| Observability checklist | `observability-and-instrumentation` |
+| Orchestration patterns | `doubt-driven-development` |
 
 ## Context Efficiency
 
@@ -153,8 +159,7 @@ When a skill ships runnable helpers under `scripts/`, each script follows these 
 - Skill directories: `lowercase-hyphen-separated`
 - Skill files: `SKILL.md` (always uppercase)
 - Supporting files: `lowercase-hyphen-separated.md`
-- Shared references: stored in the root `references/` directory, not inside skill directories (see [Shared References](#shared-references) for why).
-- Skill-specific references: a single supporting doc can stay as a loose file in the skill directory (the `Supporting files` entry above); when several related docs travel with the skill, the emerging convention for self-contained, distributable skills is to group them in a `references/` directory inside the skill directory, so the skill carries its own supporting docs.
+- Supporting references: store them in the owning skill's `references/` directory. A skill links only to its own supporting files; other skills name the owner (see [Supporting References and Canonical Ownership](#supporting-references-and-canonical-ownership)).
 
 ## Cross-Skill References
 

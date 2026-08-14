@@ -2,30 +2,27 @@
 /**
  * validate-reference-links.js
  *
- * Guards links from skills to the shared `references/` checklists.
+ * Guards local supporting-reference links in skills.
  *
- * Those checklists live in the repo-root `references/` directory, but every
- * SKILL.md used to link them as `references/<file>.md` — a path relative to
- * the skill's own directory, which is two levels below the root. All 18 links
- * across 11 skills resolved to files that do not exist, in the repo and in
- * every plugin-install layout (~/.claude/plugins/cache/..., ~/.codex/...).
- * Agents that followed the guidance — for example using-agent-skills pointing
- * at the Definition of Done — hit a file-not-found and stalled.
+ * A skill may link only to its own `references/` directory. This makes a
+ * skill portable when installed without the rest of the repository and keeps
+ * one canonical owner for each supporting document. Other skills name that
+ * owner instead of path-linking its files.
  *
  * Nothing else in CI catches this: validate-artifact-paths.js is scoped to
  * spec/plan/todo artifacts and is explicitly not a general markdown linter.
  *
  * The rule enforced here: every `references/*.md` link in a SKILL.md must
- * resolve to an existing file relative to that skill's own directory. This
- * accepts both conventions in CLAUDE.md — shared checklists reached via
- * `../../references/`, and a skill's own colocated `references/` directory.
+ * resolve to an existing file relative to that skill's own directory. Any
+ * `../references/*.md` link is rejected, even when it happens to exist in the
+ * repository checkout, because it escapes the installable skill directory.
  *
  * Scope is deliberately narrow: only `references/*.md` links, only SKILL.md
  * files. It is not a general markdown path linter — skills legitimately
  * mention paths that do not exist yet (`tasks/todo.md`, `PERF.md`,
  * `docs/ideas/[idea-name].md`), and those must not fail the build.
  *
- * Exit codes: 0 = all clear, 1 = one or more unresolvable links.
+ * Exit codes: 0 = all clear, 1 = one or more invalid links.
  */
 
 'use strict';
@@ -33,12 +30,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
-const SKILLS_DIR = path.join(ROOT, 'skills');
+const SKILLS_DIR = path.resolve(__dirname, '..', 'skills');
 
-// Matches a link to a references/ markdown file, with any number of leading
-// `../` segments: `references/x.md`, `../../references/x.md`. Anchored on a
-// non-path character so `myreferences/x.md` does not match.
+// Matches a link to a references/ markdown file, including an invalid path
+// traversal such as `../../references/x.md`. Anchored on a non-path character
+// so `myreferences/x.md` does not match.
 const REFERENCE_LINK_RE = /(?<![A-Za-z0-9._/-])((?:\.\.\/)*references\/[A-Za-z0-9._-]+\.md)/g;
 
 function findViolations(skillDir, skillFile) {
@@ -48,8 +44,10 @@ function findViolations(skillDir, skillFile) {
   lines.forEach((line, i) => {
     for (const match of line.matchAll(REFERENCE_LINK_RE)) {
       const link = match[1];
-      if (!fs.existsSync(path.resolve(skillDir, link))) {
-        violations.push({ line: i + 1, link });
+      if (link.startsWith('../')) {
+        violations.push({ line: i + 1, link, reason: 'leaves the skill directory' });
+      } else if (!fs.existsSync(path.resolve(skillDir, link))) {
+        violations.push({ line: i + 1, link, reason: 'does not exist in this skill' });
       }
     }
   });
@@ -81,9 +79,8 @@ function main() {
       console.log(`  ✓  skills/${name}/SKILL.md`);
     } else {
       console.log(`  ✗  skills/${name}/SKILL.md`);
-      for (const { line, link } of violations) {
-        const resolved = path.relative(ROOT, path.resolve(skillDir, link));
-        console.log(`       L${line}: ${link} — resolves to ${resolved}, which does not exist`);
+      for (const { line, link, reason } of violations) {
+        console.log(`       L${line}: ${link} — ${reason}`);
         errors++;
       }
     }
@@ -93,9 +90,8 @@ function main() {
   console.log(`\n${checked} skills checked — ${errors} error(s) — ${status}`);
 
   if (errors > 0) {
-    console.log('\nLinks to references/ are resolved from the skill\'s own directory.');
-    console.log('Shared checklists live in the repo-root references/, two levels up:');
-    console.log('use `../../references/<file>.md`, not `references/<file>.md`.');
+    console.log('\nSupporting references must live under the current skill\'s `references/` directory.');
+    console.log('Use `references/<file>.md` for a local file, or name the owning skill.');
     process.exit(1);
   }
 }

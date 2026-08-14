@@ -126,27 +126,20 @@ The `.claude/commands/` directory contains slash commands for Claude Code:
 
 ## Using References
 
-The `references/` directory contains supplementary checklists:
+Each skill owns its supporting checklists under `skills/<name>/references/`.
+Load a local reference when the owning skill links to it. When a workflow names
+another skill for a checklist, install that owner too; do not copy the checklist
+into the current skill.
 
-| Reference | Use With |
+| Reference | Owned by |
 |-----------|----------|
 | `testing-patterns.md` | test-driven-development |
 | `performance-checklist.md` | performance-optimization |
 | `security-checklist.md` | security-and-hardening |
 | `accessibility-checklist.md` | frontend-ui-engineering |
-| `definition-of-done.md` | all skills / every change |
+| `definition-of-done.md` | using-agent-skills |
 | `observability-checklist.md` | observability-and-instrumentation |
 | `orchestration-patterns.md` | doubt-driven-development |
-
-Load a reference when you need detailed patterns beyond what the skill covers.
-
-If you install one skill with `npx skills add ... --skill <name>`, only the
-selected `skills/<name>/` directory is copied. The skill still works, but paths
-to supplementary checklists in the repo-level `references/` directory are
-unavailable. Use a whole-repo integration, clone the repository, or copy the
-needed checklist into a `references/` directory inside the installed skill.
-This portability gap is tracked in
-[addyosmani/agent-skills#361](https://github.com/addyosmani/agent-skills/issues/361).
 
 ## Spec and task artifacts
 
