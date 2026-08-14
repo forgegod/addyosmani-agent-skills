@@ -217,8 +217,8 @@ When under time pressure, use safe fallbacks:
 
 ```typescript
 // Safe default + warning (instead of crashing)
-function getConfig(key: string): string {
-  const value = process.env[key];
+function getConfig(key: string, source: ConfigSource): string {
+  const value = source.readAllowlisted(key);
   if (!value) {
     console.warn(`Missing config: ${key}, using default`);
     return DEFAULTS[key] ?? '';

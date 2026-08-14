@@ -80,7 +80,7 @@ Quick reference for WCAG 2.1 AA compliance. Use alongside the `frontend-ui-engin
   <input type="email" required />
 </label>
 
-<!-- Hidden label (visible label preferred) -->
+<!-- Accessible name without a visible label (visible label preferred) -->
 <input type="search" aria-label="Search tasks" />
 ```
 

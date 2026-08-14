@@ -202,17 +202,7 @@ This is exactly the case the Agent Teams docs describe: *"With multiple independ
 
 ### Setup (one-time, per-environment)
 
-Agent Teams is experimental. In `~/.claude/settings.json`:
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  }
-}
-```
-
-Requires Claude Code v2.1.32 or later. The personas in this repo are picked up automatically — no team-config files to author by hand.
+Agent Teams is experimental. Enable it through the current Claude Code documentation for per-user experimental features rather than copying a version-pinned configuration snippet. Confirm the documented minimum version before use. The personas in this repo are picked up automatically — no team-config files to author by hand.
 
 ### The trigger prompt
 
@@ -293,9 +283,9 @@ A persona whose job is to decide which other persona to call.
 - Pure routing layer with no domain value
 - Adds two paraphrasing hops → information loss + roughly 2× token cost
 - The user already knew they wanted a review; they could have called `/review` directly
-- Replicates the work that slash commands and intent mapping in `AGENTS.md` already do
+- Replicates the work that slash commands and repository agent guidance already do
 
-**What to do instead:** add or refine slash commands. Document intent → command mapping in `AGENTS.md`.
+**What to do instead:** add or refine slash commands. Document intent → command mapping in the repository's agent guidance.
 
 ---
 
